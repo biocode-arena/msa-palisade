@@ -1,0 +1,570 @@
+{
+  "schema_version": "toolrepo-flow/1",
+  "tool": "Palisade",
+  "category": "msa",
+  "source": {
+    "files": [
+      "build.sh",
+      "msa.cpp",
+      "run.sh"
+    ]
+  },
+  "author": {
+    "model": "gpt-6-astra",
+    "date": "2026-11-11"
+  },
+  "inputs": [
+    {
+      "id": "proteins",
+      "label": "Proteins",
+      "format": "FASTA",
+      "read": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "alignment",
+      "label": "Alignment",
+      "format": "aligned FASTA"
+    }
+  ],
+  "stages": [
+    {
+      "id": "read",
+      "title": "Read and encode sequences",
+      "detail": "Strip gaps and whitespace; encode amino acids. N is the sequence count.",
+      "methods": [],
+      "condition": null,
+      "drops": "gap symbols and whitespace",
+      "reads": [
+        "proteins"
+      ],
+      "evidence": [
+        {
+          "file": "msa.cpp",
+          "lines": [
+            616,
+            616
+          ],
+          "snippet": "vector<Seq> seqs = readFasta(argv[1]);"
+        },
+        {
+          "file": "msa.cpp",
+          "lines": [
+            130,
+            130
+          ],
+          "snippet": "for (char c : line) if (!isGapChar(c)) out.back().res.push_back(c);"
+        },
+        {
+          "file": "msa.cpp",
+          "lines": [
+            135,
+            135
+          ],
+          "snippet": "for (size_t k = 0; k < s.res.size(); k++) s.code[k] = (uint8_t)aaCode(s.res[k]);"
+        }
+      ]
+    },
+    {
+      "id": "posterior",
+      "title": "Estimate pair posteriors",
+      "detail": "Five-state pair HMM, two gap classes; memory-scaled sparse cutoff 0.01–0.06.",
+      "methods": [
+        "residue_scoring/probabilistic_scores/pairwise_posterior_probability",
+        "gap_model/probabilistic_gaps/hmm_transition_gap_model"
+      ],
+      "condition": "If N>1",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "msa.cpp",
+          "lines": [
+            686,
+            686
+          ],
+          "snippet": "pairPosteriorEnsemble(seqs[x].code, seqs[y].code, M, bm, (float)thr);"
+        },
+        {
+          "file": "msa.cpp",
+          "lines": [
+            226,
+            226
+          ],
+          "snippet": "B[j] = mm * diag + d1 * (p1 + q1) + d2 * (p2 + q2);"
+        },
+        {
+          "file": "msa.cpp",
+          "lines": [
+            281,
+            281
+          ],
+          "snippet": "float m = em[Y[j - 1]] * (mm * fmP[j - 1] +"
+        },
+        {
+          "file": "msa.cpp",
+          "lines": [
+            308,
+            308
+          ],
+          "snippet": "double p = (double)fmC[j] * (double)B[j] * sc;"
+        },
+        {
+          "file": "msa.cpp",
+          "lines": [
+            357,
+            357
+          ],
+          "snippet": "if (v >= thr) { idx.push_back(P.idx[t]); val.push_back(v > 1.f ? 1.f : v); }"
+        },
+        {
+          "file": "msa.cpp",
+          "lines": [
+            664,
+            670
+          ],
+          "snippet": "double thr = P_THRESH;"
+        },
+        {
+          "file": "msa.cpp",
+          "lines": [
+            588,
+            588
+          ],
+          "snippet": "int nh = envi(\"MSA_NHMM\", 1);"
+        }
+      ]
+    },
+    {
+      "id": "similarity",
+      "title": "Compute guide similarities",
+      "detail": "Maximize the posterior sum along a monotone path; divide by the shorter length.",
+      "methods": [
+        "pairwise_distance/alignment_based/pairwise_alignment_score"
+      ],
+      "condition": "If N>1",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "msa.cpp",
+          "lines": [
+            375,
+            375
+          ],
+          "snippet": "for (int k = a; k < b; k++) dtmp[P.idx[k]] = prev[P.idx[k] - 1] + P.val[k];"
+        },
+        {
+          "file": "msa.cpp",
+          "lines": [
+            378,
+            378
+          ],
+          "snippet": "float v = prev[j] > cur[j - 1] ? prev[j] : cur[j - 1];"
+        },
+        {
+          "file": "msa.cpp",
+          "lines": [
+            687,
+            690
+          ],
+          "snippet": "double s = meaScore(M, pv, cv, dt);"
+        }
+      ]
+    },
+    {
+      "id": "tree",
+      "title": "Build the guide tree",
+      "detail": "UPGMA joins the most similar clusters using size-weighted average similarity.",
+      "methods": [
+        "guide_tree/agglomerative_clustering/upgma"
+      ],
+      "condition": "If N>1",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "msa.cpp",
+          "lines": [
+            698,
+            698
+          ],
+          "snippet": "upgma(N, sim, nodes, root, height);"
+        },
+        {
+          "file": "msa.cpp",
+          "lines": [
+            410,
+            410
+          ],
+          "snippet": "if (v > best) { best = v; bi = (int)a; bj = (int)b; }"
+        },
+        {
+          "file": "msa.cpp",
+          "lines": [
+            420,
+            421
+          ],
+          "snippet": "double v = (S[(size_t)ci * 2 * N + c] * size[ci] +"
+        }
+      ]
+    },
+    {
+      "id": "weights",
+      "title": "Weight sequences by branches",
+      "detail": "Sum branch length per descendant; normalize, take square roots, clip to 0.15–4.",
+      "methods": [
+        "sequence_weighting/tree_derived_weights/tree_branch_weights"
+      ],
+      "condition": "If N>1",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "msa.cpp",
+          "lines": [
+            725,
+            725
+          ],
+          "snippet": "acc[c] = acc[n] + bl / (double)nleaf[c];"
+        },
+        {
+          "file": "msa.cpp",
+          "lines": [
+            729,
+            729
+          ],
+          "snippet": "for (int i = 0; i < N; i++) { wt[i] = max(1e-6, acc[i]); sum += wt[i]; }"
+        },
+        {
+          "file": "msa.cpp",
+          "lines": [
+            732,
+            735
+          ],
+          "snippet": "double m = sum / N;"
+        }
+      ]
+    },
+    {
+      "id": "consistency",
+      "title": "Transform pair posteriors",
+      "detail": "Combine weighted posterior products; normalize, cap at 1, and sparsify.",
+      "methods": [
+        "residue_scoring/consistency_scores/consistency_transformation"
+      ],
+      "condition": "If budget permits",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "msa.cpp",
+          "lines": [
+            744,
+            749
+          ],
+          "snippet": "double cost = (double)N * N * N * avgL * 9.0;"
+        },
+        {
+          "file": "msa.cpp",
+          "lines": [
+            768,
+            768
+          ],
+          "snippet": "row[P0.idx[t] - 1] += wself * P0.val[t];"
+        },
+        {
+          "file": "msa.cpp",
+          "lines": [
+            785,
+            785
+          ],
+          "snippet": "row[B.idx[u] - 1] += av * B.val[u];"
+        },
+        {
+          "file": "msa.cpp",
+          "lines": [
+            792,
+            799
+          ],
+          "snippet": "float inv = wsum > 0.f ? 1.0f / wsum : 1.0f;"
+        },
+        {
+          "file": "msa.cpp",
+          "lines": [
+            804,
+            807
+          ],
+          "snippet": "transposeMat(Q, np[(size_t)y * N + x]);"
+        }
+      ]
+    },
+    {
+      "id": "children",
+      "title": "Traverse the guide tree",
+      "detail": "Visit internal nodes in postorder; select their two child profiles.",
+      "methods": [
+        "assembly_strategy/guide_tree_guided/progressive_profile_merging"
+      ],
+      "condition": "If N>1",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "msa.cpp",
+          "lines": [
+            821,
+            831
+          ],
+          "snippet": "stack1.push_back(root);"
+        }
+      ]
+    },
+    {
+      "id": "merge",
+      "title": "Align child profiles",
+      "detail": "Sum posteriors; global affine DP: open 0, extend 0.045 per sequence pair.",
+      "methods": [
+        "gap_model/gap_costs/affine_gap_penalty",
+        "alignment_algorithm/dynamic_programming/global_dp"
+      ],
+      "condition": "If N>1",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "msa.cpp",
+          "lines": [
+            474,
+            474
+          ],
+          "snippet": "if (j < (int)cb.size()) { int cc = cb[j]; if (cc >= 0) row[cc] += P.val[t]; }"
+        },
+        {
+          "file": "msa.cpp",
+          "lines": [
+            484,
+            486
+          ],
+          "snippet": "const double np = (double)A.ids.size() * (double)B.ids.size();"
+        },
+        {
+          "file": "msa.cpp",
+          "lines": [
+            509,
+            509
+          ],
+          "snippet": "mC[j] = best + srow[j - 1];"
+        },
+        {
+          "file": "msa.cpp",
+          "lines": [
+            512,
+            518
+          ],
+          "snippet": "float o = mP[j] - go - ge, e = xP[j] - ge;"
+        },
+        {
+          "file": "msa.cpp",
+          "lines": [
+            525,
+            528
+          ],
+          "snippet": "int i = nA, j = nB;"
+        },
+        {
+          "file": "msa.cpp",
+          "lines": [
+            548,
+            548
+          ],
+          "snippet": "if (ca >= 0) for (size_t k = 0; k < A.ids.size(); k++) out.pos[k][c] = A.pos[k][ca];"
+        },
+        {
+          "file": "msa.cpp",
+          "lines": [
+            831,
+            831
+          ],
+          "snippet": "alignProfiles(alns[nodes[n].left], alns[nodes[n].right], alns[n]);"
+        }
+      ]
+    },
+    {
+      "id": "tree_refine",
+      "title": "Realign tree partitions",
+      "detail": "Up to 2 passes: split subtree from rest, strip all-gap columns, and realign.",
+      "methods": [],
+      "condition": "If N>2 and elapsed <378 s",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "msa.cpp",
+          "lines": [
+            899,
+            899
+          ],
+          "snippet": "if (n == root || leaves[n].empty()) continue;"
+        },
+        {
+          "file": "msa.cpp",
+          "lines": [
+            856,
+            874
+          ],
+          "snippet": "auto compress = [&](Aln &D) {"
+        },
+        {
+          "file": "msa.cpp",
+          "lines": [
+            876,
+            876
+          ],
+          "snippet": "auto budgetLeft = [&]() { return P_TIME <= 0 || elapsed() < P_TIME * 0.9; };"
+        },
+        {
+          "file": "msa.cpp",
+          "lines": [
+            907,
+            911
+          ],
+          "snippet": "int passes = envi(\"MSA_TREEREF\", 2);"
+        }
+      ]
+    },
+    {
+      "id": "random_refine",
+      "title": "Realign random partitions",
+      "detail": "Try up to 200 random splits; strip all-gap columns and replace with realignment.",
+      "methods": [],
+      "condition": "If N≥16 and elapsed <378 s",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "msa.cpp",
+          "lines": [
+            558,
+            558
+          ],
+          "snippet": "rngState ^= rngState << 13; rngState ^= rngState >> 7; rngState ^= rngState << 17;"
+        },
+        {
+          "file": "msa.cpp",
+          "lines": [
+            871,
+            871
+          ],
+          "snippet": "compress(A); compress(B);"
+        },
+        {
+          "file": "msa.cpp",
+          "lines": [
+            873,
+            874
+          ],
+          "snippet": "alignProfiles(A, B, merged);"
+        },
+        {
+          "file": "msa.cpp",
+          "lines": [
+            922,
+            926
+          ],
+          "snippet": "int nrand = N >= envi(\"MSA_RANDMIN\", 16) ? P_REFINE : 0;"
+        }
+      ]
+    },
+    {
+      "id": "write",
+      "title": "Write the aligned sequences",
+      "detail": "Restore residue characters and headers in input order; wrap FASTA at 60 columns.",
+      "methods": [],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "msa.cpp",
+          "lines": [
+            630,
+            643
+          ],
+          "snippet": "for (int s = 0; s < N; s++) {"
+        },
+        {
+          "file": "msa.cpp",
+          "lines": [
+            651,
+            657
+          ],
+          "snippet": "Aln a; a.ids.push_back(0);"
+        },
+        {
+          "file": "msa.cpp",
+          "lines": [
+            638,
+            644
+          ],
+          "snippet": "fwrite(seqs[s].name.data(), 1, seqs[s].name.size(), fo);"
+        }
+      ]
+    }
+  ],
+  "rows": [
+    [
+      "read"
+    ],
+    [
+      "posterior"
+    ],
+    [
+      "similarity"
+    ],
+    [
+      "tree"
+    ],
+    [
+      "weights"
+    ],
+    [
+      "consistency"
+    ],
+    [
+      "children"
+    ],
+    [
+      "merge"
+    ],
+    [
+      "tree_refine"
+    ],
+    [
+      "random_refine"
+    ],
+    [
+      "write"
+    ]
+  ],
+  "loops": [
+    {
+      "first_row": 5,
+      "last_row": 5,
+      "label": "Up to 2 passes; cost or 189 s limit"
+    },
+    {
+      "first_row": 6,
+      "last_row": 7,
+      "label": "For each internal tree node"
+    }
+  ],
+  "bypass": [
+    {
+      "from": "read",
+      "to": "write",
+      "label": "One sequence"
+    }
+  ]
+}

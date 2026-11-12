@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="1483" viewBox="0 0 480 1483" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Roboto, &#x27;Helvetica Neue&#x27;, Arial, &#x27;Liberation Sans&#x27;, sans-serif" role="img" aria-labelledby="figure-title figure-description">
+<title id="figure-title">How Palisade works</title>
+<desc id="figure-description">Palisade, msa: 11 stages of the default run, with code evidence.</desc>
+<rect x="0.5" y="0.5" width="479" height="1482" fill="#ffffff" stroke="#d5dde1" rx="8"/>
+<text x="16" y="29.4" font-size="15" fill="#202c3a" font-weight="600">Palisade</text>
+<text x="16" y="49.32" font-size="12" fill="#56657a">msa · default run as benchmarked</text>
+<defs><marker id="arrow" markerWidth="7" markerHeight="6" refX="7" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L7,3 L0,6 Z" fill="#56657a"/></marker></defs>
+<rect x="8" y="694" width="332" height="125" fill="#edf2f3" rx="6" data-loop="0"/>
+<rect x="8" y="839" width="332" height="238" fill="#edf2f3" rx="6" data-loop="1"/>
+<path d="M174,222 V246" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M174,335 V359" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M174,448 V472" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M174,561 V585" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M174,674 V722" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M174,811 V867" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M174,956 V980" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M174,1069 V1101" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M174,1190 V1214" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M174,1303 V1327" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M174,1395 V1419" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,112 V136" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)" data-first-input="proteins"/>
+<path d="M332,179 H348 V1361 H332" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)" data-bypass="0"/>
+<text x="356" y="773.96" font-size="11" fill="#56657a">One sequence</text>
+<rect x="34" y="700" width="192.531" height="16" fill="#edf2f3"/>
+<path d="M27,705 A6,6 0 1,0 28,710 M27,705 l-4,-1 m4,1 l-1,4" fill="none" stroke="#56657a" stroke-width="1.2"/>
+<text x="36" y="711.96" font-size="11" fill="#56657a">Up to 2 passes; cost or 189 s limit</text>
+<rect x="34" y="845" width="152.72" height="16" fill="#edf2f3"/>
+<path d="M27,850 A6,6 0 1,0 28,855 M27,850 l-4,-1 m4,1 l-1,4" fill="none" stroke="#56657a" stroke-width="1.2"/>
+<text x="36" y="856.96" font-size="11" fill="#56657a">For each internal tree node</text>
+<g data-stage="read">
+<rect x="16" y="136" width="316" height="86" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="157.04" font-size="14" fill="#202c3a" font-weight="600">Read and encode sequences</text>
+<text x="28" y="177.32" font-size="12" fill="#56657a">Strip gaps and whitespace; encode amino acids.</text>
+<text x="28" y="192.32" font-size="12" fill="#56657a">N is the sequence count.</text>
+<text x="28" y="206.96" font-size="11" fill="#56657a">Drops: gap symbols and whitespace</text>
+</g>
+<g data-stage="posterior">
+<rect x="16" y="246" width="316" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="265.96" font-size="11" fill="#56657a" font-weight="600">Residue scoring · Gap model · If N&gt;1</text>
+<text x="28" y="288.04" font-size="14" fill="#202c3a" font-weight="600">Estimate pair posteriors</text>
+<text x="28" y="308.32" font-size="12" fill="#56657a">Five-state pair HMM, two gap classes;</text>
+<text x="28" y="323.32" font-size="12" fill="#56657a">memory-scaled sparse cutoff 0.01–0.06.</text>
+</g>
+<g data-stage="similarity">
+<rect x="16" y="359" width="316" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="378.96" font-size="11" fill="#56657a" font-weight="600">Pairwise distance · If N&gt;1</text>
+<text x="28" y="401.04" font-size="14" fill="#202c3a" font-weight="600">Compute guide similarities</text>
+<text x="28" y="421.32" font-size="12" fill="#56657a">Maximize the posterior sum along a monotone</text>
+<text x="28" y="436.32" font-size="12" fill="#56657a">path; divide by the shorter length.</text>
+</g>
+<g data-stage="tree">
+<rect x="16" y="472" width="316" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="491.96" font-size="11" fill="#56657a" font-weight="600">Guide tree · If N&gt;1</text>
+<text x="28" y="514.04" font-size="14" fill="#202c3a" font-weight="600">Build the guide tree</text>
+<text x="28" y="534.32" font-size="12" fill="#56657a">UPGMA joins the most similar clusters using</text>
+<text x="28" y="549.32" font-size="12" fill="#56657a">size-weighted average similarity.</text>
+</g>
+<g data-stage="weights">
+<rect x="16" y="585" width="316" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="604.96" font-size="11" fill="#56657a" font-weight="600">Sequence weighting · If N&gt;1</text>
+<text x="28" y="627.04" font-size="14" fill="#202c3a" font-weight="600">Weight sequences by branches</text>
+<text x="28" y="647.32" font-size="12" fill="#56657a">Sum branch length per descendant; normalize,</text>
+<text x="28" y="662.32" font-size="12" fill="#56657a">take square roots, clip to 0.15–4.</text>
+</g>
+<g data-stage="consistency">
+<rect x="16" y="722" width="316" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="741.96" font-size="11" fill="#56657a" font-weight="600">Residue scoring · If budget permits</text>
+<text x="28" y="764.04" font-size="14" fill="#202c3a" font-weight="600">Transform pair posteriors</text>
+<text x="28" y="784.32" font-size="12" fill="#56657a">Combine weighted posterior products;</text>
+<text x="28" y="799.32" font-size="12" fill="#56657a">normalize, cap at 1, and sparsify.</text>
+</g>
+<g data-stage="children">
+<rect x="16" y="867" width="316" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="886.96" font-size="11" fill="#56657a" font-weight="600">Assembly strategy · If N&gt;1</text>
+<text x="28" y="909.04" font-size="14" fill="#202c3a" font-weight="600">Traverse the guide tree</text>
+<text x="28" y="929.32" font-size="12" fill="#56657a">Visit internal nodes in postorder; select their</text>
+<text x="28" y="944.32" font-size="12" fill="#56657a">two child profiles.</text>
+</g>
+<g data-stage="merge">
+<rect x="16" y="980" width="316" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="999.96" font-size="11" fill="#56657a" font-weight="600">Gap model · Alignment algorithm · If N&gt;1</text>
+<text x="28" y="1022.04" font-size="14" fill="#202c3a" font-weight="600">Align child profiles</text>
+<text x="28" y="1042.32" font-size="12" fill="#56657a">Sum posteriors; global affine DP: open 0, extend</text>
+<text x="28" y="1057.32" font-size="12" fill="#56657a">0.045 per sequence pair.</text>
+</g>
+<g data-stage="tree_refine">
+<rect x="16" y="1101" width="316" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="1120.96" font-size="11" fill="#56657a" font-weight="600">If N&gt;2 and elapsed &lt;378 s</text>
+<text x="28" y="1143.04" font-size="14" fill="#202c3a" font-weight="600">Realign tree partitions</text>
+<text x="28" y="1163.32" font-size="12" fill="#56657a">Up to 2 passes: split subtree from rest, strip</text>
+<text x="28" y="1178.32" font-size="12" fill="#56657a">all-gap columns, and realign.</text>
+</g>
+<g data-stage="random_refine">
+<rect x="16" y="1214" width="316" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="1233.96" font-size="11" fill="#56657a" font-weight="600">If N≥16 and elapsed &lt;378 s</text>
+<text x="28" y="1256.04" font-size="14" fill="#202c3a" font-weight="600">Realign random partitions</text>
+<text x="28" y="1276.32" font-size="12" fill="#56657a">Try up to 200 random splits; strip all-gap</text>
+<text x="28" y="1291.32" font-size="12" fill="#56657a">columns and replace with realignment.</text>
+</g>
+<g data-stage="write">
+<rect x="16" y="1327" width="316" height="68" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="1348.04" font-size="14" fill="#202c3a" font-weight="600">Write the aligned sequences</text>
+<text x="28" y="1368.32" font-size="12" fill="#56657a">Restore residue characters and headers in input</text>
+<text x="28" y="1383.32" font-size="12" fill="#56657a">order; wrap FASTA at 60 columns.</text>
+</g>
+<g data-input="proteins">
+<rect x="16" y="64" width="448" height="48" fill="#edf2f3" rx="6"/>
+<text x="240" y="84.68" font-size="13" fill="#202c3a" font-weight="600" text-anchor="middle">Proteins</text>
+<text x="240" y="101.96" font-size="11" fill="#56657a" text-anchor="middle">FASTA</text>
+</g>
+<g>
+<rect x="16" y="1419" width="316" height="48" fill="none" rx="6" stroke="#202c3a" stroke-width="1.5"/>
+<text x="174" y="1439.68" font-size="13" fill="#202c3a" font-weight="600" text-anchor="middle">Alignment</text>
+<text x="174" y="1456.96" font-size="11" fill="#56657a" text-anchor="middle">aligned FASTA</text>
+</g>
+</svg>
