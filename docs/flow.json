@@ -552,7 +552,7 @@
     {
       "first_row": 5,
       "last_row": 5,
-      "label": "Up to 2 passes; cost or 189 s limit"
+      "label": "Up to 2 passes; workload or 189 s limit"
     },
     {
       "first_row": 6,

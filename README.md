@@ -22,7 +22,9 @@ Rank 12 of 26 in the msa Software Ranking, feed of 2026-11-11.
 
 *Figure 1. How Palisade works. Steps of the default run in the benchmark, summarised by an LLM from the benchmarked source, each anchored to code lines. Tags name the ontology slot.*
 
-The method is unknown because source code was not retained.
+- Method unknown
+- Source code not retained
+- Method unknown because source code was not retained
 
 ## Design compared with established tools
 

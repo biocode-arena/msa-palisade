@@ -11,7 +11,7 @@
 <path d="M174,335 V359" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
 <path d="M174,448 V472" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
 <path d="M174,561 V585" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
-<path d="M174,674 V698 H232.531 V722" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M174,674 V698 H258.843 V722" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
 <path d="M174,811 V839 H192.72 V867" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
 <path d="M174,956 V980" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
 <path d="M174,1069 V1101" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
@@ -21,9 +21,9 @@
 <path d="M240,112 V136" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)" data-first-input="proteins"/>
 <path d="M332,179 H348 V1361 H332" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)" data-bypass="0"/>
 <text x="356" y="773.96" font-size="11" fill="#56657a">One sequence</text>
-<rect x="34" y="700" width="192.531" height="16" fill="#edf2f3"/>
+<rect x="34" y="700" width="218.843" height="16" fill="#edf2f3"/>
 <path d="M27,705 A6,6 0 1,0 28,710 M27,705 l-4,-1 m4,1 l-1,4" fill="none" stroke="#56657a" stroke-width="1.2"/>
-<text x="36" y="711.96" font-size="11" fill="#56657a">Up to 2 passes; cost or 189 s limit</text>
+<text x="36" y="711.96" font-size="11" fill="#56657a">Up to 2 passes; workload or 189 s limit</text>
 <rect x="34" y="845" width="152.72" height="16" fill="#edf2f3"/>
 <path d="M27,850 A6,6 0 1,0 28,855 M27,850 l-4,-1 m4,1 l-1,4" fill="none" stroke="#56657a" stroke-width="1.2"/>
 <text x="36" y="856.96" font-size="11" fill="#56657a">For each internal tree node</text>
